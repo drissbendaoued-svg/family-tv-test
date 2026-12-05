@@ -84,9 +84,10 @@ body.music .ip,body.music .inx,body.music .prayers,body.music .next{display:none
  </div>
 </div>
 <div class="player" id="pl"><span class="nm" id="pn"></span><button id="pp">⏯ إيقاف/تشغيل</button><button id="px">✖ إغلاق</button></div>
-<div id="idle"><div class="ihead"><div class="ick" id="ick"></div><div class="inx" id="inx"></div></div><div class="ip" id="ip"></div><div class="iq" id="iq"><div class="ik" id="ik"></div><div class="it" id="it"></div><div class="ir" id="ir"></div></div><div class="ihint">اضغط أي زر ليرجع البرنامج</div></div><div id="pb"><div class="pbw"><div id="pbc"></div><div id="pbt"></div><div id="pbr"></div></div></div><audio id="au"></audio><audio id="vo"></audio><video id="ns" muted loop playsinline src="nosleep.mp4" style="position:fixed;width:1px;height:1px;opacity:.01"></video>
+<div id="idle"><div class="ihead"><div class="ick" id="ick"></div><div class="inx" id="inx"></div></div><div class="ip" id="ip"></div><div class="iq" id="iq"><div class="ik" id="ik"></div><div class="it" id="it"></div><div class="ir" id="ir"></div></div><div class="ihint">اضغط أي زر ليرجع البرنامج</div></div><div id="pb"><div class="pbw"><div id="pbc"></div><div id="pbt"></div><div id="pbr"></div></div></div><audio id="au"></audio><audio id="vo"></audio><video id="ns" muted loop playsinline src="" style="position:fixed;width:1px;height:1px;opacity:.01"></video>
 <div id="ov"><div class="bigbox"><div id="ovc"></div><div class="ovt">أهلا يا سلمى ونور</div><button id="go" class="gobtn">ابدأ</button><div class="ovh">اضغط OK مرة واحدة ليشتغل الصوت وتبقى الشاشة مضاءة</div></div></div>
-<script>
+<script>const AS={"adhan.ogg": [6, "audio/ogg"], "school_pm.mp3": [1, "audio/mpeg"], "pr_Asr.mp3": [1, "audio/mpeg"], "study.mp3": [1, "audio/mpeg"], "pr_Dhuhr.mp3": [1, "audio/mpeg"], "train1.mp3": [1, "audio/mpeg"], "pr_Isha.mp3": [1, "audio/mpeg"], "pr_Maghrib.mp3": [1, "audio/mpeg"], "train2.mp3": [1, "audio/mpeg"], "school_am.mp3": [1, "audio/mpeg"], "nosleep.mp4": [1, "video/mp4"]};const AU={};const AREADY=(async()=>{for(const k in AS){try{let s="";for(let i=0;i<AS[k][0];i++){s+=await (await fetch("d_"+k+"_"+i+".txt")).text()}const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);AU[k]=URL.createObjectURL(new Blob([u],{type:AS[k][1]}))}catch(e){}}})();
+
 const CITY={name:"Nador",country:"Morocco",method:21};
 const SCHEDULE=[
 {d:"أيام الدراسة",t:"08:30 · 14:30",x:"المدرسة · سلمى ونور (مثال)"},
@@ -172,12 +173,12 @@ function sayTTS(text){
  u.onstart=()=>talking(true);u.onend=u.onerror=()=>talking(false);speechSynthesis.speak(u);return true}
 function announce(e){
  setText(e.text);try{au.pause()}catch(_){}
- vo.src=""+e.id+".mp3";vo.onplay=()=>talking(true);vo.onended=()=>{talking(false);setTimeout(idle,20000)};
+ vo.src=AU[e.id+".mp3"]||(e.id+".mp3");vo.onplay=()=>talking(true);vo.onended=()=>{talking(false);setTimeout(idle,20000)};
  vo.onerror=()=>{talking(false);if(!sayTTS(e.text))$("st").textContent="تعذر تشغيل الصوت، النص ظاهر فقط"};
  const p=vo.play();if(p&&p.catch)p.catch(()=>{if(!sayTTS(e.text))$("st").textContent="الصوت متوقف: اضغط ابدأ مرة أخرى"})}
 async function keepAwake(){
  try{if(navigator.wakeLock){wl=await navigator.wakeLock.request("screen");$("st").textContent="الشاشة ستبقى مضاءة (Wake Lock)";}}catch(_){}
- try{await $("ns").play();if(!wl)$("st").textContent="الشاشة ستبقى مضاءة (فيديو صامت)"}catch(_){}}
+ try{await AREADY;$("ns").src=AU["nosleep.mp4"]||"";await $("ns").play();if(!wl)$("st").textContent="الشاشة ستبقى مضاءة (فيديو صامت)"}catch(_){}}
 document.addEventListener("visibilitychange",()=>{if(started&&document.visibilityState==="visible")keepAwake()});
 $("go").onclick=()=>{
  started=true;$("ov").style.display="none";
@@ -339,7 +340,7 @@ announce=function(e){
  prayerBanner(true,"حان الآن وقت صلاة "+nm);clearInterval(prayerTimer);prayerTimer=setInterval(prayerTick,1000);prayerTick();
  const ad=vo;ad.onplay=()=>talking(true);ad.onended=()=>talking(false);
  ad.onerror=()=>{talking(false);_ann2(e)};              // لا يوجد ملف أذان: التذكير الصوتي
- setTimeout(()=>{ad.src="adhan.ogg";const p=ad.play();if(p&&p.catch)p.catch(()=>_ann2(e))},3000); // 3) الأذان بعد 3 ثواني
+ setTimeout(()=>{ad.src=AU["adhan.ogg"]||"adhan.ogg";const p=ad.play();if(p&&p.catch)p.catch(()=>_ann2(e))},3000); // 3) الأذان بعد 3 ثواني
 };
 // أثناء شاشة الصلاة: لا وضع استراحة، ولا يخرج الريموت من الشاشة
 const _enter=enterIdle;enterIdle=function(){if(prayerEnd>Date.now())return;_enter()};
